@@ -167,11 +167,14 @@ def scene_balloons(buf):
             (260, 150, 34, BALLOON_RED),
             (330, 120, 28, BALLOON_YELLOW),
             (410, 170, 30, BALLOON_PURPLE),
+            (450, 110, 36, BALLOON_RED),
+            (560, 130, 30, BALLOON_YELLOW),
             (630, 150, 34, BALLOON_RED),
             (700, 120, 28, BALLOON_YELLOW),
             (770, 170, 30, BALLOON_PURPLE),
-            (450, 110, 36, BALLOON_RED),
-            (560, 130, 30, BALLOON_YELLOW),
+            # a few extra on the far edges for a fuller surprise feel
+            (160, 180, 22, BALLOON_YELLOW),
+            (864, 200, 24, BALLOON_RED),
     ):
         fill_circle(buf, cx, cy, r, color)
         thick_line(buf, cx, cy + r, cx + (1 if cx < 512 else -1), cy + r + 40, 2, (120, 120, 130))
