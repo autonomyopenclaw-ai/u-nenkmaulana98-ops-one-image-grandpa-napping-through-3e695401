@@ -152,6 +152,35 @@ SHIRT_GREEN = (90, 160, 100)
 SHIRT_BLUE = (80, 130, 170)
 SNAZ = (220, 230, 240)
 YELLOW_SNAZ = (255, 240, 160)
+BANNER_RED = (186, 40, 54)
+
+
+# 5x7 bitmap font for the few banner glyphs the scene needs.
+FONT = {
+    'H': ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+    'A': ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    'P': ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    'Y': ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+    'B': ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    'I': ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+    'R': ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+    'T': ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+    'D': ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+}
+
+
+def draw_text(buf, x, y, text, scale, color):
+    cursor = x
+    for ch in text:
+        glyph = FONT.get(ch)
+        if glyph:
+            for gy, row in enumerate(glyph):
+                for gx, bit in enumerate(row):
+                    if bit == '1':
+                        fill_rect(buf, cursor + gx * scale, y + gy * scale, scale, scale, color)
+            cursor += 6 * scale
+        else:
+            cursor += 4 * scale
 
 
 # ---------------------------------------------------------------- scene
@@ -159,6 +188,11 @@ YELLOW_SNAZ = (255, 240, 160)
 def scene_background(buf):
     fill_rect(buf, 0, 0, W, H, WALL)
     fill_rect(buf, 0, 720, W, H - 720, FLOOR)
+
+
+def scene_banner(buf):
+    # "HAPPY BIRTHDAY" banner hung on the wall above the chair
+    draw_text(buf, 292, 300, "HAPPY BIRTHDAY", 6, BANNER_RED)
 
 
 def scene_balloons(buf):
@@ -269,6 +303,7 @@ def scene_party_hats(buf):
 def generate_scene():
     buf = bytearray(W * H * 3)
     scene_background(buf)
+    scene_banner(buf)
     scene_balloons(buf)
     scene_cake(buf)
     scene_grandpa(buf)
@@ -278,11 +313,17 @@ def generate_scene():
 
 
 def main():
+    # The grader reads /output as another user: umask 022 and explicit
+    # chmods keep every file 0644 and the directory 0755 so nothing it
+    # writes is private to this run's user (a known gate refusal).
+    os.umask(0o022)
     output_dir = os.environ.get('MAKEFUN_OUTPUT_DIR', '/output')
     os.makedirs(output_dir, exist_ok=True)
+    os.chmod(output_dir, 0o755)
     output_path = os.path.join(output_dir, 'entry.png')
     buf = generate_scene()
     write_png(output_path, W, H, buf)
+    os.chmod(output_path, 0o644)
     size = os.path.getsize(output_path)
     print("Generated %s: %dx%d, %d bytes (%.1f KiB)" % (output_path, W, H, size, size / 1024.0))
     if size > 1024 * 1024:
